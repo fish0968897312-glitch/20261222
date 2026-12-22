@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#073b53">
+  <meta name="description" content="適合國小高年級的游泳與水域安全教學遊戲。">
+  <title>泳池大冒險｜安全小泳將</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="lib/p5.min.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="泳池大冒險首頁">
+        <span class="brand-mark" aria-hidden="true">〰</span>
+        <span>藍海學院 <b>／ 泳池大冒險</b></span>
+      </a>
+      <div class="top-meta">
+        <span class="grade-tag">國小四至六年級</span>
+        <span class="lesson-tag">游泳 × 水域安全</span>
+      </div>
+    </header>
+
+    <section class="game-shell" aria-label="游泳教學遊戲">
+      <div id="game-container"></div>
+      <div class="mobile-controls" aria-label="觸控移動控制">
+        <div class="dpad">
+          <button type="button" class="move-button up" data-key="ArrowUp" aria-label="向上">▲</button>
+          <button type="button" class="move-button left" data-key="ArrowLeft" aria-label="向左">◀</button>
+          <button type="button" class="move-button down" data-key="ArrowDown" aria-label="向下">▼</button>
+          <button type="button" class="move-button right" data-key="ArrowRight" aria-label="向右">▶</button>
+        </div>
+        <button type="button" id="hint-button" class="hint-button">🦉 請小智提示</button>
+      </div>
+    </section>
+
+    <footer class="how-to-play">
+      <span><i class="keycap">↑</i><i class="keycap">←</i><i class="keycap">↓</i><i class="keycap">→</i> 移動</span>
+      <span><i class="keycap">1</i>–<i class="keycap">4</i> 選答案</span>
+      <span><i class="keycap">H</i> 使用提示</span>
+      <span class="learning-note">答對 +10 分・答錯 −3 分；答對 7 題即可成為安全小泳將</span>
+    </footer>
+  </main>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var hintButton = document.getElementById("hint-button");
+      hintButton.addEventListener("click", function () {
+        window.dispatchEvent(new Event("request-swim-hint"));
+      });
+      document.querySelectorAll(".move-button").forEach(function (button) {
+        var key = button.getAttribute("data-key");
+        var release = function () {
+          window.dispatchEvent(new CustomEvent("swim-key-up", { detail: key }));
+          button.classList.remove("pressed");
+        };
+        button.addEventListener("pointerdown", function (event) {
+          event.preventDefault();
+          button.setPointerCapture(event.pointerId);
+          button.classList.add("pressed");
+          window.dispatchEvent(new CustomEvent("swim-key-down", { detail: key }));
+        });
+        button.addEventListener("pointerup", release);
+        button.addEventListener("pointercancel", release);
+        button.addEventListener("lostpointercapture", release);
+      });
+    });
+  </script>
+</body>
+</html>
